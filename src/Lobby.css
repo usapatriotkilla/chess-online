@@ -1,0 +1,670 @@
+.royale-lobby {
+  width: min(1060px, 100%);
+  margin-inline: auto;
+  padding: 4px 0 130px;
+}
+
+.royale-dashboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.royale-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.royale-profile-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #40503f;
+  border-radius: 13px;
+  color: #d9edbd;
+  background: #202b22;
+  font-size: 27px;
+}
+
+.royale-profile-copy {
+  display: grid;
+  gap: 3px;
+}
+
+.royale-profile-copy span,
+.royale-kicker {
+  color: #9eaa9d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.royale-profile-copy strong {
+  font-size: 13px;
+}
+
+.royale-beta-pill,
+.royale-mode-pill,
+.royale-coming-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #354238;
+  border-radius: 999px;
+  color: #b8c3b5;
+  background: #19211b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.royale-beta-pill > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d9edbd;
+}
+
+.royale-arena-card {
+  position: relative;
+  display: grid;
+  min-height: 205px;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 0.7fr);
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  padding: 23px 26px 0;
+  border: 1px solid #3a4939;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 78% 43%, rgba(217, 237, 189, 0.14), transparent 25%),
+    linear-gradient(115deg, #27372a, #1b251e 68%);
+}
+
+.royale-arena-card::before {
+  position: absolute;
+  top: -90px;
+  right: 9%;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(217, 237, 189, 0.12);
+  border-radius: 50%;
+  content: '';
+}
+
+.royale-arena-copy {
+  z-index: 1;
+  align-self: center;
+  padding-bottom: 18px;
+}
+
+.royale-arena-tag {
+  display: inline-block;
+  padding: 6px 9px;
+  border: 1px solid rgba(217, 237, 189, 0.28);
+  border-radius: 7px;
+  color: #d9edbd;
+  background: rgba(16, 21, 17, 0.22);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.royale-arena-copy h2 {
+  margin: 13px 0 6px;
+  font-size: clamp(23px, 4vw, 34px);
+  letter-spacing: -0.03em;
+}
+
+.royale-arena-copy p {
+  margin: 0;
+  color: #b4c0b1;
+  font-size: 13px;
+}
+
+.royale-arena-pieces {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding-top: 8px;
+  color: #d9edbd;
+  text-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.royale-arena-pieces span {
+  font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
+  font-size: clamp(48px, 7vw, 82px);
+  line-height: 1;
+}
+
+.royale-arena-pieces span:nth-child(2) {
+  color: #f1eedc;
+  font-size: clamp(60px, 8vw, 96px);
+}
+
+.royale-arena-pieces span:nth-child(3) {
+  color: #a9bf91;
+}
+
+.royale-arena-footer {
+  z-index: 1;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-top: 1px solid rgba(217, 237, 189, 0.14);
+  color: #aebba9;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.royale-main-card {
+  margin-top: 16px;
+  padding: clamp(18px, 3vw, 25px);
+  border: 1px solid #2a362d;
+  border-radius: 22px;
+  background: rgba(25, 32, 27, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.15);
+}
+
+.royale-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.royale-section-heading h2 {
+  margin: 6px 0 0;
+  font-size: 24px;
+}
+
+.royale-mode-pill {
+  color: #d9edbd;
+}
+
+.royale-bot-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(220px, 0.9fr);
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  border: 1px solid #3b4a3b;
+  border-radius: 17px;
+  background:
+    radial-gradient(circle at 0 0, rgba(217, 237, 189, 0.08), transparent 45%),
+    #202a22;
+}
+
+.royale-bot-mark {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 1px solid #51604c;
+  border-radius: 15px;
+  color: #d9edbd;
+  background: #29362a;
+  font-size: 31px;
+}
+
+.royale-bot-copy h3 {
+  margin: 5px 0 4px;
+  font-size: 18px;
+}
+
+.royale-bot-copy p {
+  margin: 0;
+  color: #9eaa9d;
+  font-size: 12px;
+}
+
+.royale-bot-controls {
+  display: grid;
+  gap: 8px;
+}
+
+.royale-level-field {
+  display: grid;
+  gap: 6px;
+}
+
+.royale-level-field label {
+  color: #9eaa9d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+
+.royale-select,
+.royale-room-input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #3b493d;
+  border-radius: 10px;
+  outline: none;
+  color: #f4f1e8;
+  background: #141b16;
+  font: inherit;
+}
+
+.royale-select:focus,
+.royale-room-input:focus {
+  border-color: #a9bf91;
+}
+
+.royale-select {
+  cursor: pointer;
+}
+
+.royale-select option {
+  color: #f4f1e8;
+  background: #141b16;
+}
+
+.royale-primary-button,
+.royale-secondary-button {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.royale-primary-button {
+  color: #172018;
+  background: #d9edbd;
+}
+
+.royale-primary-button:hover:not(:disabled) {
+  background: #e5f5d0;
+}
+
+.royale-primary-button:disabled,
+.royale-secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+
+.royale-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 13px;
+}
+
+.royale-mode-card {
+  display: grid;
+  min-width: 0;
+  min-height: 80px;
+  grid-template-columns: 39px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid #344136;
+  border-radius: 14px;
+  color: #f4f1e8;
+  background: #19211b;
+  cursor: pointer;
+  text-align: left;
+}
+
+.royale-mode-card:hover {
+  border-color: #6e886a;
+  background: #202a22;
+}
+
+.royale-mode-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  color: #d9edbd;
+  background: #29362a;
+  font-size: 22px;
+}
+
+.royale-mode-copy {
+  display: grid;
+  gap: 5px;
+}
+
+.royale-mode-copy strong {
+  font-size: 12px;
+}
+
+.royale-mode-copy small {
+  color: #9eaa9d;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.royale-mode-arrow {
+  color: #d9edbd;
+  font-size: 18px;
+}
+
+.royale-join-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(240px, 1.15fr);
+  align-items: center;
+  gap: 15px;
+  margin-top: 13px;
+  padding: 15px;
+  border: 1px solid #303c32;
+  border-radius: 14px;
+  background: #151c17;
+}
+
+.royale-join-copy {
+  display: grid;
+  gap: 5px;
+}
+
+.royale-join-copy strong {
+  font-size: 13px;
+}
+
+.royale-join-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.royale-room-input::placeholder {
+  color: #778276;
+}
+
+.royale-secondary-button {
+  flex: 0 0 auto;
+  border: 1px solid #435142;
+  color: #e7eadf;
+  background: #253027;
+}
+
+.royale-secondary-button:hover:not(:disabled) {
+  background: #303d31;
+}
+
+.royale-error {
+  margin: 13px 0 0;
+  color: #ffaaa0;
+  font-size: 13px;
+}
+
+.royale-footnote,
+.royale-future-note {
+  margin: 14px 0 0;
+  color: #8f9b8e;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.royale-future-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #344237;
+  border-radius: 16px;
+  background: #19211b;
+}
+
+.royale-coming-pill {
+  color: #d9edbd;
+}
+
+.royale-future-emblem {
+  display: grid;
+  flex: 0 0 56px;
+  height: 56px;
+  place-items: center;
+  border: 1px solid #455444;
+  border-radius: 16px;
+  color: #d9edbd;
+  background: #273329;
+  font-size: 31px;
+}
+
+.royale-future-hero h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.royale-future-hero p {
+  margin: 0;
+  color: #a5afa2;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.royale-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.royale-preview-tile {
+  display: grid;
+  min-height: 105px;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 7px;
+  border: 1px solid #303c32;
+  border-radius: 13px;
+  background: #151c17;
+  text-align: center;
+}
+
+.royale-preview-tile > span {
+  color: #d9edbd;
+  font-size: 23px;
+}
+
+.royale-preview-tile strong {
+  font-size: 11px;
+}
+
+.royale-preview-tile small {
+  color: #8f9b8e;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.royale-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.royale-bottom-nav {
+  position: fixed;
+  z-index: 50;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  display: grid;
+  width: min(760px, calc(100vw - 24px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  padding: 8px;
+  transform: translateX(-50%);
+  border: 1px solid #354238;
+  border-radius: 20px;
+  background: rgba(21, 28, 23, 0.97);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(14px);
+}
+
+.royale-nav-button {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 13px;
+  color: #8f9b8e;
+  background: transparent;
+  cursor: pointer;
+}
+
+.royale-nav-button:hover {
+  color: #d9edbd;
+  background: rgba(217, 237, 189, 0.06);
+}
+
+.royale-nav-button.is-active:not(.royale-nav-play) {
+  color: #d9edbd;
+  background: #263229;
+}
+
+.royale-nav-icon {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.royale-nav-label {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 9px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.royale-nav-button.royale-nav-play {
+  min-height: 70px;
+  margin-top: -22px;
+  border: 4px solid #101511;
+  border-radius: 17px;
+  color: #172018;
+  background: #d9edbd;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+}
+
+.royale-nav-play .royale-nav-icon {
+  font-size: 23px;
+}
+
+.royale-nav-play .royale-nav-label {
+  font-weight: 900;
+}
+
+@media (max-width: 700px) {
+  .royale-bot-card {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .royale-bot-controls {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .royale-lobby {
+    padding-top: 0;
+    padding-bottom: 125px;
+  }
+
+  .royale-arena-card {
+    min-height: 190px;
+    grid-template-columns: minmax(0, 1fr) 105px;
+    padding: 18px 16px 0;
+  }
+
+  .royale-arena-copy h2 {
+    font-size: 23px;
+  }
+
+  .royale-arena-copy p {
+    max-width: 220px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .royale-arena-pieces {
+    gap: 0;
+  }
+
+  .royale-arena-pieces span {
+    font-size: 42px;
+  }
+
+  .royale-arena-pieces span:nth-child(2) {
+    font-size: 55px;
+  }
+
+  .royale-arena-footer {
+    gap: 8px;
+    font-size: 7px;
+  }
+
+  .royale-mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .royale-join-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .royale-join-controls {
+    min-width: 0;
+  }
+
+  .royale-room-input {
+    font-size: 12px;
+  }
+
+  .royale-preview-grid {
+    gap: 7px;
+  }
+
+  .royale-preview-tile strong {
+    font-size: 9px;
+  }
+
+  .royale-nav-label {
+    font-size: 8px;
+  }
+
+  .royale-bottom-nav {
+    width: calc(100vw - 16px);
+    gap: 1px;
+    padding: 6px 4px;
+  }
+
+  .royale-nav-button {
+    min-height: 55px;
+  }
+
+  .royale-nav-button.royale-nav-play {
+    min-height: 66px;
+  }
+}

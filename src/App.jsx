@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { io } from 'socket.io-client'
+import Lobby from './Lobby'
 import './App.css'
 
 const files = 'abcdefgh'
@@ -65,7 +66,7 @@ function App() {
   const [botThinking, setBotThinking] = useState(false)
   const [botError, setBotError] = useState('')
 
-  // Храним актуальную партию в ref, чтобы обработчик Stockfish видел свежую позицию.
+  // Актуальная позиция партии нужна обработчику Stockfish.
   gameRef.current = game
 
   useEffect(() => {
@@ -75,10 +76,13 @@ function App() {
 
       const action = pendingActionRef.current
       pendingActionRef.current = null
+
       if (action) action()
     }
 
-    const handleDisconnect = () => setConnected(false)
+    const handleDisconnect = () => {
+      setConnected(false)
+    }
 
     const handleRoomState = (state) => {
       if (botPendingFenRef.current) {
@@ -87,6 +91,7 @@ function App() {
 
       botActiveRef.current = false
       botPendingFenRef.current = null
+      setBotThinking(false)
 
       const nextGame = new Chess(state.fen)
       gameRef.current = nextGame
@@ -100,7 +105,9 @@ function App() {
       setRoomError('')
     }
 
-    const handleRoomError = (message) => setRoomError(message)
+    const handleRoomError = (message) => {
+      setRoomError(message)
+    }
 
     const handleConnectError = () => {
       setRoomError(
@@ -124,7 +131,7 @@ function App() {
     }
   }, [socket])
 
-  // Загружаем Stockfish в отдельном Web Worker.
+  // Запускаем Stockfish в отдельном браузерном процессе.
   useEffect(() => {
     let worker
 
@@ -132,7 +139,7 @@ function App() {
       worker = new Worker('/stockfish/stockfish-19-lite-single.js')
     } catch {
       setBotError('Не удалось запустить Stockfish.')
-      return
+      return undefined
     }
 
     stockfishRef.current = worker
@@ -222,7 +229,7 @@ function App() {
     }
   }, [])
 
-  // Когда белые сходили, просим Stockfish найти ответный ход за чёрных.
+  // После хода белых Stockfish рассчитывает ход за чёрных.
   useEffect(() => {
     if (
       screen !== 'bot' ||
@@ -291,6 +298,7 @@ function App() {
 
     botActiveRef.current = true
     botPendingFenRef.current = null
+    setBotThinking(false)
 
     const nextGame = new Chess()
     gameRef.current = nextGame
@@ -312,6 +320,7 @@ function App() {
     pendingActionRef.current = null
     botPendingFenRef.current = null
     botActiveRef.current = false
+    setBotThinking(false)
 
     socket.disconnect()
     setConnected(false)
@@ -336,6 +345,7 @@ function App() {
     pendingActionRef.current = null
     botPendingFenRef.current = null
     botActiveRef.current = false
+    setBotThinking(false)
 
     socket.disconnect()
     setConnected(false)
@@ -365,6 +375,7 @@ function App() {
 
     botPendingFenRef.current = null
     botActiveRef.current = screen === 'bot'
+    setBotThinking(false)
 
     const nextGame = new Chess()
     gameRef.current = nextGame
@@ -463,6 +474,7 @@ function App() {
 
   const isColorPresent = (color) => {
     if (!isOnline) return true
+
     const key = color === 'w' ? 'white' : 'black'
     return Boolean(roomState?.players[key])
   }
@@ -523,133 +535,27 @@ function App() {
       </header>
 
       {screen === 'home' ? (
-        <main className="lobby-layout">
-          <section className="lobby-card">
-            <div className="card-label">
-              <span className="turn-chip white-turn" />
-              ОНЛАЙН-КОМНАТА
-            </div>
-
-            <h2 className="lobby-title">Сыграем партию?</h2>
-            <p className="lobby-copy">
-              Создай комнату и отправь её код другу.
-            </p>
-
-            <button
-              className="new-game-button"
-              type="button"
-              onClick={() => sendOnlineEvent('createRoom')}
-            >
-              Создать комнату
-            </button>
-
-            <div className="join-section">
-              <label className="join-label" htmlFor="room-code">
-                ИЛИ ВВЕДИ КОД КОМНАТЫ
-              </label>
-
-              <div className="join-form">
-                <input
-                  id="room-code"
-                  className="join-input"
-                  value={roomInput}
-                  onChange={(event) =>
-                    setRoomInput(event.target.value.toUpperCase())
-                  }
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') joinRoom()
-                  }}
-                  placeholder="Например, 7K4P2A"
-                  maxLength={6}
-                />
-
-                <button
-                  className="secondary-button join-button"
-                  type="button"
-                  onClick={joinRoom}
-                >
-                  Войти
-                </button>
-              </div>
-            </div>
-
-            {roomError && (
-              <p className="error-message" role="alert">
-                {roomError}
-              </p>
-            )}
-
-            <div className="lobby-divider" />
-
-            <section className="bot-panel">
-              <div className="card-label">
-                <span className="turn-chip black-turn" />
-                ИГРА ПРОТИВ БОТА
-              </div>
-
-              <label
-                className="join-label bot-level-label"
-                htmlFor="bot-level"
-              >
-                УРОВЕНЬ СЛОЖНОСТИ
-              </label>
-
-              <select
-                id="bot-level"
-                className="join-input bot-level-select"
-                value={botLevel}
-                onChange={(event) => setBotLevel(event.target.value)}
-              >
-                <option value="beginner">Новичок</option>
-                <option value="easy">Лёгкий</option>
-                <option value="medium">Средний</option>
-                <option value="hard">Сложный</option>
-                <option value="expert">Эксперт</option>
-              </select>
-
-              <button
-                className="new-game-button bot-start-button"
-                type="button"
-                onClick={startBotGame}
-                disabled={!engineReady || botThinking}
-              >
-                {botThinking
-                  ? 'Stockfish завершает ход…'
-                  : engineReady
-                    ? 'Играть против Stockfish'
-                    : 'Загружаем Stockfish…'}
-              </button>
-
-              <p className="engine-status">
-                {engineReady ? 'Движок готов.' : 'Загружаем шахматный движок…'}
-              </p>
-
-              {botError && (
-                <p className="error-message" role="alert">
-                  {botError}
-                </p>
-              )}
-            </section>
-
-            <div className="lobby-divider" />
-
-            <button
-              className="secondary-button local-button"
-              type="button"
-              onClick={startLocalGame}
-            >
-              Играть вдвоём за одним компьютером
-            </button>
-
-            <p className="lobby-note">
-              В опубликованной версии отправь другу ссылку и код комнаты.
-            </p>
-          </section>
-        </main>
+        <Lobby
+          onCreateRoom={() => sendOnlineEvent('createRoom')}
+          onJoinRoom={joinRoom}
+          onStartBot={startBotGame}
+          onStartLocal={startLocalGame}
+          botLevel={botLevel}
+          setBotLevel={setBotLevel}
+          engineReady={engineReady}
+          botThinking={botThinking}
+          roomInput={roomInput}
+          setRoomInput={setRoomInput}
+          roomError={roomError}
+        />
       ) : (
         <main className="game-layout">
           <section className="board-area" aria-label="Шахматная доска">
-            <div className={`player-row ${game.turn() === topColor ? 'is-active' : ''}`}>
+            <div
+              className={`player-row ${
+                game.turn() === topColor ? 'is-active' : ''
+              }`}
+            >
               <div
                 className={`player-avatar ${
                   topColor === 'w' ? 'light-avatar' : 'dark-avatar'
@@ -704,7 +610,9 @@ function App() {
                         {piece && (
                           <span
                             className={`piece ${
-                              piece.color === 'w' ? 'white-piece' : 'black-piece'
+                              piece.color === 'w'
+                                ? 'white-piece'
+                                : 'black-piece'
                             }`}
                           >
                             {pieceSymbols[piece.color][piece.type]}
@@ -727,7 +635,13 @@ function App() {
 
                         {rowIndex === 7 && (
                           <span className="file-coordinate">
-                            {files[blackPerspective ? 7 - columnIndex : columnIndex]}
+                            {
+                              files[
+                                blackPerspective
+                                  ? 7 - columnIndex
+                                  : columnIndex
+                              ]
+                            }
                           </span>
                         )}
                       </button>
@@ -805,10 +719,12 @@ function App() {
               {isOnline && roomState && (
                 <div className="room-code-panel">
                   <span className="room-code-label">КОД КОМНАТЫ</span>
+
                   <div className="room-code-row">
                     <strong className="room-code-value">
                       {roomState.roomId}
                     </strong>
+
                     <button
                       className="secondary-button copy-button"
                       type="button"
@@ -849,6 +765,7 @@ function App() {
 
               <div className="how-to">
                 <span className="how-to-icon">♟</span>
+
                 <div>
                   <strong>
                     {isOnline
@@ -857,6 +774,7 @@ function App() {
                         ? `Stockfish · ${botInfo.label}`
                         : 'Игра за одним компьютером'}
                   </strong>
+
                   <p>
                     {isOnline
                       ? 'Код комнаты можно скопировать и отправить сопернику.'
