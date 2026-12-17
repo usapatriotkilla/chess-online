@@ -626,3 +626,37 @@
     font-size: 18px;
   }
 }
+.bot-panel {
+  padding: 18px;
+  border: 1px solid #344237;
+  border-radius: 15px;
+  background: #151d17;
+}
+
+.bot-level-label {
+  margin-top: 18px;
+}
+
+.bot-level-select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  color: #f4f1e8;
+  background: #121914;
+  cursor: pointer;
+}
+
+.bot-level-select option {
+  color: #f4f1e8;
+  background: #121914;
+}
+
+.bot-start-button {
+  margin-top: 12px;
+}
+
+.engine-status {
+  margin: 10px 0 0;
+  color: #9eaa9d;
+  font-size: 12px;
+}

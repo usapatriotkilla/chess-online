@@ -5,6 +5,14 @@ import './App.css'
 
 const files = 'abcdefgh'
 
+const BOT_LEVELS = {
+  beginner: { label: 'Новичок', skill: 0, movetime: 150 },
+  easy: { label: 'Лёгкий', skill: 4, movetime: 300 },
+  medium: { label: 'Средний', skill: 9, movetime: 600 },
+  hard: { label: 'Сложный', skill: 15, movetime: 1000 },
+  expert: { label: 'Эксперт', skill: 20, movetime: 1600 },
+}
+
 const pieceSymbols = {
   w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
   b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
@@ -36,6 +44,10 @@ function App() {
   )
 
   const pendingActionRef = useRef(null)
+  const stockfishRef = useRef(null)
+  const gameRef = useRef(null)
+  const botActiveRef = useRef(false)
+  const botPendingFenRef = useRef(null)
 
   const [screen, setScreen] = useState('home')
   const [game, setGame] = useState(() => new Chess())
@@ -47,6 +59,14 @@ function App() {
   const [selectedSquare, setSelectedSquare] = useState(null)
   const [legalMoves, setLegalMoves] = useState([])
   const [lastMove, setLastMove] = useState(null)
+
+  const [botLevel, setBotLevel] = useState('beginner')
+  const [engineReady, setEngineReady] = useState(false)
+  const [botThinking, setBotThinking] = useState(false)
+  const [botError, setBotError] = useState('')
+
+  // Храним актуальную партию в ref, чтобы обработчик Stockfish видел свежую позицию.
+  gameRef.current = game
 
   useEffect(() => {
     const handleConnect = () => {
@@ -61,8 +81,18 @@ function App() {
     const handleDisconnect = () => setConnected(false)
 
     const handleRoomState = (state) => {
+      if (botPendingFenRef.current) {
+        stockfishRef.current?.postMessage('stop')
+      }
+
+      botActiveRef.current = false
+      botPendingFenRef.current = null
+
+      const nextGame = new Chess(state.fen)
+      gameRef.current = nextGame
+
       setRoomState(state)
-      setGame(new Chess(state.fen))
+      setGame(nextGame)
       setScreen('online')
       setSelectedSquare(null)
       setLegalMoves([])
@@ -74,7 +104,7 @@ function App() {
 
     const handleConnectError = () => {
       setRoomError(
-        'Не удалось подключиться. Проверь, что сервер запущен в терминале.',
+        'Не удалось подключиться. Проверь, что шахматный сервер запущен.',
       )
     }
 
@@ -93,6 +123,139 @@ function App() {
       socket.disconnect()
     }
   }, [socket])
+
+  // Загружаем Stockfish в отдельном Web Worker.
+  useEffect(() => {
+    let worker
+
+    try {
+      worker = new Worker('/stockfish/stockfish-19-lite-single.js')
+    } catch {
+      setBotError('Не удалось запустить Stockfish.')
+      return
+    }
+
+    stockfishRef.current = worker
+
+    worker.onmessage = (event) => {
+      const lines = String(event.data ?? '').split(/\r?\n/)
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim()
+        if (!line) continue
+
+        if (line === 'uciok') {
+          worker.postMessage('isready')
+          continue
+        }
+
+        if (line === 'readyok') {
+          setEngineReady(true)
+          setBotError('')
+          continue
+        }
+
+        const match = line.match(/^bestmove\s+(\S+)/)
+        if (!match) continue
+
+        const fen = botPendingFenRef.current
+        botPendingFenRef.current = null
+        setBotThinking(false)
+
+        if (
+          !fen ||
+          !botActiveRef.current ||
+          gameRef.current?.fen() !== fen
+        ) {
+          continue
+        }
+
+        const uciMove = match[1]
+
+        if (uciMove === '(none)' || uciMove === '0000') continue
+
+        if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uciMove)) {
+          setBotError('Stockfish вернул ход, который не удалось распознать.')
+          continue
+        }
+
+        const nextGame = new Chess(fen)
+
+        try {
+          const move = nextGame.move({
+            from: uciMove.slice(0, 2),
+            to: uciMove.slice(2, 4),
+            promotion: uciMove[4] ?? 'q',
+          })
+
+          gameRef.current = nextGame
+          setGame(nextGame)
+          setLastMove([move.from, move.to])
+          setSelectedSquare(null)
+          setLegalMoves([])
+        } catch {
+          setBotError('Не удалось применить ход Stockfish. Начни новую партию.')
+        }
+      }
+    }
+
+    worker.onerror = () => {
+      botPendingFenRef.current = null
+      botActiveRef.current = false
+      setEngineReady(false)
+      setBotThinking(false)
+      setBotError(
+        'Stockfish не загрузился. Проверь файлы в public/stockfish.',
+      )
+    }
+
+    worker.postMessage('uci')
+
+    return () => {
+      botActiveRef.current = false
+      botPendingFenRef.current = null
+      worker.terminate()
+
+      if (stockfishRef.current === worker) {
+        stockfishRef.current = null
+      }
+    }
+  }, [])
+
+  // Когда белые сходили, просим Stockfish найти ответный ход за чёрных.
+  useEffect(() => {
+    if (
+      screen !== 'bot' ||
+      !botActiveRef.current ||
+      !engineReady ||
+      botThinking ||
+      game.turn() !== 'b' ||
+      game.isGameOver()
+    ) {
+      return
+    }
+
+    const worker = stockfishRef.current
+    if (!worker) return
+
+    const level = BOT_LEVELS[botLevel]
+    const fen = game.fen()
+
+    botPendingFenRef.current = fen
+    setBotThinking(true)
+    setBotError('')
+
+    try {
+      worker.postMessage('ucinewgame')
+      worker.postMessage(`setoption name Skill Level value ${level.skill}`)
+      worker.postMessage(`position fen ${fen}`)
+      worker.postMessage(`go movetime ${level.movetime}`)
+    } catch {
+      botPendingFenRef.current = null
+      setBotThinking(false)
+      setBotError('Не удалось передать позицию Stockfish.')
+    }
+  }, [screen, game, botLevel, engineReady, botThinking])
 
   function sendOnlineEvent(eventName, data) {
     setRoomError('')
@@ -118,12 +281,46 @@ function App() {
     sendOnlineEvent('joinRoom', code)
   }
 
-  function startLocalGame() {
+  function startBotGame() {
+    if (!engineReady || botThinking) return
+
     pendingActionRef.current = null
     socket.disconnect()
     setConnected(false)
     setRoomState(null)
-    setGame(new Chess())
+
+    botActiveRef.current = true
+    botPendingFenRef.current = null
+
+    const nextGame = new Chess()
+    gameRef.current = nextGame
+
+    setGame(nextGame)
+    setScreen('bot')
+    setSelectedSquare(null)
+    setLegalMoves([])
+    setLastMove(null)
+    setBotError('')
+    setRoomError('')
+  }
+
+  function startLocalGame() {
+    if (botPendingFenRef.current) {
+      stockfishRef.current?.postMessage('stop')
+    }
+
+    pendingActionRef.current = null
+    botPendingFenRef.current = null
+    botActiveRef.current = false
+
+    socket.disconnect()
+    setConnected(false)
+    setRoomState(null)
+
+    const nextGame = new Chess()
+    gameRef.current = nextGame
+
+    setGame(nextGame)
     setScreen('local')
     setSelectedSquare(null)
     setLegalMoves([])
@@ -132,11 +329,22 @@ function App() {
   }
 
   function goToMenu() {
+    if (botPendingFenRef.current) {
+      stockfishRef.current?.postMessage('stop')
+    }
+
     pendingActionRef.current = null
+    botPendingFenRef.current = null
+    botActiveRef.current = false
+
     socket.disconnect()
     setConnected(false)
     setRoomState(null)
-    setGame(new Chess())
+
+    const nextGame = new Chess()
+    gameRef.current = nextGame
+
+    setGame(nextGame)
     setScreen('home')
     setSelectedSquare(null)
     setLegalMoves([])
@@ -148,23 +356,35 @@ function App() {
     setSelectedSquare(null)
     setLegalMoves([])
     setLastMove(null)
+    setBotError('')
 
     if (screen === 'online') {
       sendOnlineEvent('newGame')
-    } else {
-      setGame(new Chess())
+      return
     }
+
+    botPendingFenRef.current = null
+    botActiveRef.current = screen === 'bot'
+
+    const nextGame = new Chess()
+    gameRef.current = nextGame
+    setGame(nextGame)
   }
 
   function handleSquareClick(square) {
     if (game.isGameOver()) return
 
     const isOnline = screen === 'online'
+    const isBot = screen === 'bot'
 
     if (
       isOnline &&
       (!roomState || !connected || roomState.playerColor !== game.turn())
     ) {
+      return
+    }
+
+    if (isBot && (!engineReady || botThinking || game.turn() !== 'w')) {
       return
     }
 
@@ -187,6 +407,7 @@ function App() {
             promotion: move.promotion ?? 'q',
           })
         } else {
+          gameRef.current = nextGame
           setGame(nextGame)
           setLastMove([move.from, move.to])
         }
@@ -195,7 +416,7 @@ function App() {
         setLegalMoves([])
         return
       } catch {
-        // Если ход не подходит, проверим, выбрана ли другая своя фигура.
+        // Если ход невозможен, попробуем выбрать другую свою фигуру.
       }
     }
 
@@ -227,9 +448,13 @@ function App() {
   }
 
   const isOnline = screen === 'online'
+  const isBot = screen === 'bot'
+  const botInfo = BOT_LEVELS[botLevel]
+
   const bothPlayers = Boolean(
     roomState?.players.white && roomState?.players.black,
   )
+
   const ownColor = isOnline ? roomState?.playerColor ?? 'w' : 'w'
   const opponentColor = ownColor === 'w' ? 'b' : 'w'
   const topColor = isOnline ? opponentColor : 'b'
@@ -246,13 +471,17 @@ function App() {
     ? isColorPresent(topColor)
       ? 'Подключён'
       : 'Ждём подключения'
-    : 'Игрок 2'
+    : isBot
+      ? `Stockfish · ${botInfo.label}`
+      : 'Игрок 2'
 
   const bottomCaption = isOnline
     ? connected
       ? 'Ты в комнате'
       : 'Нет связи'
-    : 'Игрок 1'
+    : isBot
+      ? 'Ты играешь белыми'
+      : 'Игрок 1'
 
   const gameStatus = isOnline
     ? !connected
@@ -260,7 +489,11 @@ function App() {
       : !bothPlayers
         ? 'Ждём друга'
         : getStatus(game)
-    : getStatus(game)
+    : isBot && !engineReady
+      ? 'Загрузка Stockfish…'
+      : isBot && botThinking
+        ? 'Stockfish думает…'
+        : getStatus(game)
 
   const boardRows = game.board()
   const displayedBoard = blackPerspective
@@ -348,6 +581,58 @@ function App() {
 
             <div className="lobby-divider" />
 
+            <section className="bot-panel">
+              <div className="card-label">
+                <span className="turn-chip black-turn" />
+                ИГРА ПРОТИВ БОТА
+              </div>
+
+              <label
+                className="join-label bot-level-label"
+                htmlFor="bot-level"
+              >
+                УРОВЕНЬ СЛОЖНОСТИ
+              </label>
+
+              <select
+                id="bot-level"
+                className="join-input bot-level-select"
+                value={botLevel}
+                onChange={(event) => setBotLevel(event.target.value)}
+              >
+                <option value="beginner">Новичок</option>
+                <option value="easy">Лёгкий</option>
+                <option value="medium">Средний</option>
+                <option value="hard">Сложный</option>
+                <option value="expert">Эксперт</option>
+              </select>
+
+              <button
+                className="new-game-button bot-start-button"
+                type="button"
+                onClick={startBotGame}
+                disabled={!engineReady || botThinking}
+              >
+                {botThinking
+                  ? 'Stockfish завершает ход…'
+                  : engineReady
+                    ? 'Играть против Stockfish'
+                    : 'Загружаем Stockfish…'}
+              </button>
+
+              <p className="engine-status">
+                {engineReady ? 'Движок готов.' : 'Загружаем шахматный движок…'}
+              </p>
+
+              {botError && (
+                <p className="error-message" role="alert">
+                  {botError}
+                </p>
+              )}
+            </section>
+
+            <div className="lobby-divider" />
+
             <button
               className="secondary-button local-button"
               type="button"
@@ -357,9 +642,7 @@ function App() {
             </button>
 
             <p className="lobby-note">
-              Сейчас сервер работает только на твоём компьютере. Для проверки
-              открой игру во второй вкладке; чтобы подключить друга через
-              интернет, позже разместим сервер онлайн.
+              В опубликованной версии отправь другу ссылку и код комнаты.
             </p>
           </section>
         </main>
@@ -379,9 +662,11 @@ function App() {
                 <span className="player-name">
                   {isOnline
                     ? 'Соперник'
-                    : topColor === 'w'
-                      ? 'Белые'
-                      : 'Чёрные'}
+                    : isBot
+                      ? 'Stockfish'
+                      : topColor === 'w'
+                        ? 'Белые'
+                        : 'Чёрные'}
                 </span>
                 <span className="player-caption">{topCaption}</span>
               </div>
@@ -469,9 +754,11 @@ function App() {
                 <span className="player-name">
                   {isOnline
                     ? `Ты · ${bottomColor === 'w' ? 'Белые' : 'Чёрные'}`
-                    : bottomColor === 'w'
-                      ? 'Белые'
-                      : 'Чёрные'}
+                    : isBot
+                      ? 'Ты · Белые'
+                      : bottomColor === 'w'
+                        ? 'Белые'
+                        : 'Чёрные'}
                 </span>
                 <span className="player-caption">{bottomCaption}</span>
               </div>
@@ -488,7 +775,11 @@ function App() {
                     game.turn() === 'w' ? 'white-turn' : 'black-turn'
                   }`}
                 />
-                {isOnline ? 'ОНЛАЙН-ПАРТИЯ' : 'ЛОКАЛЬНАЯ ПАРТИЯ'}
+                {isOnline
+                  ? 'ОНЛАЙН-ПАРТИЯ'
+                  : isBot
+                    ? 'ИГРА ПРОТИВ STOCKFISH'
+                    : 'ЛОКАЛЬНАЯ ПАРТИЯ'}
               </div>
 
               <h2>{gameStatus}</h2>
@@ -498,8 +789,18 @@ function App() {
                   ? bothPlayers
                     ? 'Ходи, когда очередь твоего цвета. Ходы автоматически появятся у соперника.'
                     : 'Отправь код комнаты другу и дождись, пока он подключится.'
-                  : 'Выбери свою фигуру, затем нажми на подсвеченную клетку.'}
+                  : isBot
+                    ? botThinking
+                      ? 'Stockfish рассчитывает ответный ход.'
+                      : `Ты играешь белыми. Уровень бота: ${botInfo.label}.`
+                    : 'Выбери свою фигуру, затем нажми на подсвеченную клетку.'}
               </p>
+
+              {isBot && botError && (
+                <p className="error-message" role="alert">
+                  {botError}
+                </p>
+              )}
 
               {isOnline && roomState && (
                 <div className="room-code-panel">
@@ -529,7 +830,10 @@ function App() {
                 className="new-game-button"
                 type="button"
                 onClick={startNewGame}
-                disabled={isOnline && (!connected || !bothPlayers)}
+                disabled={
+                  (isOnline && (!connected || !bothPlayers)) ||
+                  (isBot && botThinking)
+                }
               >
                 <span>↻</span>
                 Новая партия
@@ -540,28 +844,38 @@ function App() {
                 type="button"
                 onClick={goToMenu}
               >
-                {isOnline ? 'Выйти из комнаты' : 'В меню'}
+                Выйти в меню
               </button>
 
               <div className="how-to">
                 <span className="how-to-icon">♟</span>
                 <div>
                   <strong>
-                    {isOnline ? 'Игра с другом' : 'Игра за одним компьютером'}
+                    {isOnline
+                      ? 'Игра с другом'
+                      : isBot
+                        ? `Stockfish · ${botInfo.label}`
+                        : 'Игра за одним компьютером'}
                   </strong>
                   <p>
                     {isOnline
                       ? 'Код комнаты можно скопировать и отправить сопернику.'
-                      : 'Белые ходят первыми. Подсвеченные клетки — возможные ходы.'}
+                      : isBot
+                        ? 'Ты ходишь белыми; после твоего хода компьютер ответит сам.'
+                        : 'Белые ходят первыми. Подсвеченные клетки — возможные ходы.'}
                   </p>
                 </div>
               </div>
             </section>
 
             <section className="next-card">
-              <p className="next-label">СЛЕДУЮЩИЙ ШАГ</p>
-              <h3>Шахматный бот</h3>
-              <p>Когда проверим онлайн-комнаты, добавим игру против компьютера.</p>
+              <p className="next-label">ШАХМАТНАЯ ПАРТИЯ</p>
+              <h3>{isBot ? 'Пять уровней сложности' : 'Ходы по правилам'}</h3>
+              <p>
+                {isBot
+                  ? 'Выбери сложность в меню и сыграй партию против Stockfish.'
+                  : 'Игра распознаёт шах, мат и ничью.'}
+              </p>
             </section>
           </aside>
         </main>
