@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: chess-online
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm --prefix server ci && npm run build
+    startCommand: node server/server.js
+    healthCheckPath: /
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

@@ -1,0 +1,134 @@
+.settings-backdrop {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 10, 19, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.settings-dialog {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: min(90vh, 680px);
+  overflow-y: auto;
+  padding: 26px;
+  border: 1px solid rgba(151, 210, 238, 0.3);
+  border-radius: 22px;
+  color: #edf7ff;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(89, 169, 205, 0.16), transparent 42%),
+    linear-gradient(145deg, #142d42, #091724 76%);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.54);
+}
+
+.settings-close {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border: 1px solid rgba(160, 207, 232, 0.22);
+  border-radius: 11px;
+  color: #d7effb;
+  background: rgba(6, 21, 33, 0.7);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.settings-eyebrow {
+  color: #9fc7df;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.settings-dialog h2 {
+  margin: 5px 0;
+  font-size: 26px;
+}
+
+.settings-description {
+  margin: 0 0 20px;
+  color: #a7bdcd;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  border-top: 1px solid rgba(151, 196, 220, 0.14);
+  cursor: pointer;
+}
+
+.settings-toggle-row > span {
+  display: grid;
+  gap: 5px;
+}
+
+.settings-toggle-row strong {
+  font-size: 12px;
+}
+
+.settings-toggle-row small {
+  color: #9eb4c5;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.settings-toggle-row input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: #78ccee;
+}
+
+.settings-volume-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  padding: 0 0 15px;
+  color: #b7cbd9;
+  font-size: 11px;
+}
+
+.settings-volume-row strong {
+  color: #eaf8ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-volume-row input {
+  width: 100%;
+  grid-column: 1 / -1;
+  accent-color: #78ccee;
+}
+
+.settings-volume-row input:disabled {
+  opacity: 0.45;
+}
+
+.settings-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(250, 133, 133, 0.3);
+  border-radius: 10px;
+  color: #ffc0c0;
+  background: rgba(113, 36, 45, 0.22);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .settings-dialog {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+}

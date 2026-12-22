@@ -1,0 +1,57 @@
+.hub-color-picker {
+  margin: 16px 0;
+}
+
+.hub-color-picker-title {
+  display: block;
+  margin-bottom: 8px;
+  color: #a9c9df;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.hub-color-picker-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hub-color-picker-option {
+  min-width: 0;
+  border: 1px solid rgba(142, 193, 222, 0.22);
+  border-radius: 10px;
+  padding: 10px 7px;
+  color: #dcebf5;
+  background: rgba(18, 43, 60, 0.9);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hub-color-picker-option:hover {
+  border-color: rgba(120, 204, 238, 0.55);
+  background: rgba(29, 64, 86, 0.95);
+}
+
+.hub-color-picker-option[aria-pressed='true'] {
+  border-color: #8bdcff;
+  color: #f1fbff;
+  background: linear-gradient(180deg, #28627f, #1d4963);
+  box-shadow:
+    inset 0 0 0 1px rgba(139, 220, 255, 0.22),
+    0 0 16px rgba(105, 186, 255, 0.12);
+}
+
+.hub-color-picker-option:focus-visible {
+  outline: 2px solid rgba(120, 204, 238, 0.75);
+  outline-offset: 2px;
+}
+
+.hub-color-picker-note {
+  display: block;
+  margin-top: 7px;
+  color: #9eb6c8;
+  line-height: 1.4;
+}

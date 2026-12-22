@@ -1,0 +1,566 @@
+/* Трёхколоночная раскладка: анализ слева, доска по центру, информация справа. */
+
+.game-layout.analysis-open {
+  display: grid;
+  width: min(1560px, 100%);
+  grid-template-columns:
+    minmax(220px, 0.78fr)
+    minmax(360px, 1.55fr)
+    minmax(240px, 0.85fr);
+  align-items: start;
+  gap: clamp(14px, 1.7vw, 28px);
+}
+
+.app-shell.analysis-screen-open .topbar {
+  width: min(1560px, 100%);
+}
+
+.game-layout.analysis-open > .game-analysis-panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.game-layout.analysis-open > .board-area {
+  width: 100%;
+  max-width: 660px;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+.game-layout.analysis-open > .sidebar {
+  width: 100%;
+  min-width: 0;
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* На узком экране три колонки складываются в одну, доска остаётся первой. */
+@media (max-width: 900px) {
+  .game-layout.analysis-open {
+    width: min(660px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .game-layout.analysis-open > .board-area {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .game-layout.analysis-open > .game-analysis-panel {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .game-layout.analysis-open > .sidebar {
+    grid-column: 1;
+    grid-row: 3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Стрелка последнего выбранного хода на основной доске. */
+
+.chessboard {
+  position: relative;
+  isolation: isolate;
+}
+
+.analysis-arrow-overlay {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.analysis-arrow-overlay line {
+  stroke: rgba(42, 166, 232, 0.88);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.analysis-arrow-overlay marker path {
+  fill: rgba(42, 166, 232, 0.95);
+}
+
+/* Значок качества хода располагается возле фигуры на клетке назначения. */
+
+.analysis-square-badge {
+  position: absolute;
+  z-index: 6;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  width: clamp(17px, 2.2vw, 24px);
+  height: clamp(17px, 2.2vw, 24px);
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: #dff5ff;
+  background: rgba(12, 28, 44, 0.9);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  font-size: clamp(10px, 1.3vw, 15px);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.analysis-square-badge.is-book {
+  color: #72bdff;
+  background: rgba(16, 45, 80, 0.94);
+}
+
+.analysis-square-badge.is-best {
+  color: #62e58a;
+}
+
+.analysis-square-badge.is-good {
+  color: #67baff;
+}
+
+.analysis-square-badge.is-inaccuracy {
+  color: #f4d05a;
+}
+
+.analysis-square-badge.is-mistake {
+  color: #ff9b58;
+}
+
+.analysis-square-badge.is-blunder {
+  color: #ff7474;
+}
+
+.analysis-square-badge.is-brilliant {
+  color: #78dcff;
+}
+
+.analysis-square-badge .analysis-book-icon {
+  width: 76%;
+  height: 76%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+/* Панель анализа. */
+
+.game-analysis-panel {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  color: #edf6fb;
+}
+
+.analysis-panel-header {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.analysis-panel-heading {
+  min-width: 0;
+}
+
+.analysis-eyebrow {
+  color: #75d0ef;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.analysis-panel-heading h3 {
+  margin: 5px 0;
+  color: #f2f7fa;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.analysis-panel-heading p {
+  margin: 0;
+  color: #a9c0d0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.analysis-panel-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.analysis-action-button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 7px;
+  border: 1px solid rgba(142, 193, 222, 0.25);
+  border-radius: 10px;
+  color: #eaf5fb;
+  background: #173249;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.analysis-action-button:hover {
+  background: #21435e;
+}
+
+.analysis-action-button.is-primary {
+  border-color: transparent;
+  color: #092033;
+  background: #c9eafa;
+}
+
+.analysis-action-button.is-primary:hover {
+  background: #dff4ff;
+}
+
+.analysis-panel-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid rgba(132, 183, 211, 0.2);
+  border-radius: 16px;
+  background: rgba(18, 43, 60, 0.96);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.analysis-score-row {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.analysis-card-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #afc6d5;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.analysis-evaluation-value {
+  display: block;
+  color: #f4f9fc;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.analysis-position-label {
+  max-width: 55%;
+  color: #c3d7e3;
+  font-size: 12px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.analysis-advantage-label {
+  display: block;
+  margin-top: 12px;
+  color: #eaf5fb;
+  font-size: 13px;
+}
+
+.analysis-advantage-bar {
+  display: flex;
+  width: 100%;
+  height: 13px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 99px;
+  background: #283b49;
+}
+
+.analysis-advantage-black {
+  display: block;
+  min-width: 0;
+  background: #283b49;
+  transition: width 180ms ease;
+}
+
+.analysis-advantage-white {
+  display: block;
+  min-width: 0;
+  background: #f0f2eb;
+  transition: width 180ms ease;
+}
+
+.analysis-advantage-keys {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: #a9c0d0;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.analysis-status-text {
+  margin: 12px 0 0;
+  color: #c6d9e5;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.analysis-progress-track {
+  height: 7px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #294458;
+}
+
+.analysis-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #78ccee;
+  transition: width 180ms ease;
+}
+
+.analysis-history-warning {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border: 1px solid rgba(244, 208, 90, 0.3);
+  border-radius: 9px;
+  color: #f4d976;
+  background: rgba(78, 67, 28, 0.25);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.analysis-brief-note {
+  margin: 10px 0 0;
+  color: #9db6c6;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.analysis-navigation {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.analysis-navigation button {
+  display: grid;
+  width: 33px;
+  height: 34px;
+  flex: 0 0 33px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(142, 193, 222, 0.2);
+  border-radius: 9px;
+  color: #e8f3f9;
+  background: #19364b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.analysis-navigation button:hover:not(:disabled) {
+  background: #254b66;
+}
+
+.analysis-navigation button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.analysis-navigation > span {
+  flex: 1;
+  min-width: 0;
+  color: #a9c0d0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.analysis-moves-card h4 {
+  margin: 0 0 10px;
+  color: #f2f7fa;
+  font-size: 16px;
+}
+
+.analysis-moves-list {
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.analysis-start-position {
+  width: 100%;
+  margin-bottom: 7px;
+  border: 1px solid rgba(142, 193, 222, 0.18);
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: #c6d9e5;
+  background: #153047;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.analysis-start-position:hover {
+  background: #20435b;
+}
+
+.analysis-start-position.is-current {
+  border-color: #78ccee;
+  background: #21445a;
+}
+
+.analysis-move-row {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.analysis-move-number {
+  align-self: center;
+  color: #93acbd;
+  font-size: 11px;
+  text-align: center;
+}
+
+.analysis-move-cell {
+  display: flex;
+  min-width: 0;
+  min-height: 38px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 6px 7px;
+  color: #e5f0f6;
+  background: #153047;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.analysis-move-cell:hover {
+  background: #20435b;
+}
+
+.analysis-move-cell.is-current {
+  border-color: #78ccee;
+  background: #21445a;
+}
+
+.analysis-move-cell > strong {
+  font-size: 12px;
+}
+
+.analysis-move-cell small {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+  color: inherit;
+  font-size: 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.analysis-mark-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 12px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.analysis-book-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.analysis-mark.is-best {
+  color: #67e48c;
+}
+
+.analysis-mark.is-brilliant {
+  color: #7adfff;
+}
+
+.analysis-mark.is-good {
+  color: #73bdff;
+}
+
+.analysis-mark.is-book {
+  color: #73bdff;
+}
+
+.analysis-mark.is-inaccuracy {
+  color: #f1d45e;
+}
+
+.analysis-mark.is-mistake {
+  color: #ffa05f;
+}
+
+.analysis-mark.is-blunder {
+  color: #ff7777;
+}
+
+.analysis-mark.is-unknown {
+  color: #aebdc7;
+}
+
+.analysis-move-empty {
+  display: block;
+}
+
+.analysis-no-moves {
+  margin: 0;
+  color: #a9c0d0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .analysis-panel-card {
+    padding: 13px;
+    border-radius: 14px;
+  }
+
+  .analysis-panel-heading h3 {
+    font-size: 22px;
+  }
+
+  .analysis-moves-list {
+    max-height: 320px;
+  }
+}

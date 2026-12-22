@@ -1,0 +1,781 @@
+.time-control-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(6, 20, 39, 0.76);
+  backdrop-filter: blur(10px);
+}
+
+.time-control-modal {
+  width: min(620px, 100%);
+  max-height: min(90vh, 820px);
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid rgba(194, 228, 255, 0.45);
+  border-radius: 26px;
+  color: #eff8ff;
+  background:
+    radial-gradient(circle at top right, rgba(101, 186, 231, 0.2), transparent 38%),
+    linear-gradient(145deg, #102c49, #0b1d34 72%);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+}
+
+.time-control-eyebrow {
+  margin: 0 0 8px;
+  color: #a8d8f5;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.time-control-modal h2 {
+  margin: 0;
+  color: #f4fbff;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+}
+
+.time-control-description {
+  margin: 9px 0 20px;
+  color: #c5d9e9;
+}
+
+.time-control-color-picker {
+  margin-bottom: 20px;
+}
+
+.time-control-color-picker > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #a8d8f5;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.time-control-color-picker > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.time-control-color-picker button {
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid rgba(190, 221, 244, 0.22);
+  border-radius: 12px;
+  color: #eaf6ff;
+  background: rgba(219, 240, 255, 0.06);
+  cursor: pointer;
+}
+
+.time-control-color-picker button:hover {
+  border-color: rgba(170, 222, 255, 0.65);
+  background: rgba(219, 240, 255, 0.11);
+}
+
+.time-control-color-picker button.is-selected {
+  border-color: #8dd5ff;
+  background: rgba(95, 181, 231, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(141, 213, 255, 0.35);
+}
+
+.time-control-color-picker button:focus-visible {
+  outline: 2px solid #8dd5ff;
+  outline-offset: 2px;
+}
+
+.time-control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.time-control-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 112px;
+  padding: 14px;
+  border: 1px solid rgba(190, 221, 244, 0.22);
+  border-radius: 16px;
+  color: #eaf6ff;
+  text-align: left;
+  background: rgba(219, 240, 255, 0.06);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.time-control-option:hover {
+  transform: translateY(-2px);
+  border-color: rgba(170, 222, 255, 0.65);
+  background: rgba(219, 240, 255, 0.11);
+}
+
+.time-control-option.is-selected {
+  border-color: #8dd5ff;
+  background: rgba(95, 181, 231, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(141, 213, 255, 0.35);
+}
+
+.time-control-option span {
+  color: #9acbea;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.time-control-option strong {
+  font-size: 1.18rem;
+}
+
+.time-control-option small {
+  color: #c2d8e8;
+  line-height: 1.4;
+}
+
+.time-control-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Часы */
+.player-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid rgba(150, 196, 224, 0.34);
+  border-radius: 12px;
+  color: #f2f9ff;
+  background: rgba(8, 25, 44, 0.82);
+  font-size: 1.12rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.player-row.is-active .player-clock {
+  border-color: rgba(148, 222, 255, 0.8);
+  color: #ffffff;
+  background: #17618b;
+  box-shadow: 0 0 18px rgba(92, 192, 244, 0.24);
+}
+
+/* Контроль времени партии */
+.online-time-summary {
+  margin: 12px 0;
+  color: #d0e4f2;
+}
+
+.online-time-summary strong {
+  color: #f2f9ff;
+}
+
+/* Кнопки ничьей и сдачи */
+.online-action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.online-action-button {
+  min-width: 0;
+}
+
+.online-offer-panel {
+  margin: 14px 0;
+  padding: 13px;
+  border: 1px solid rgba(149, 207, 242, 0.32);
+  border-radius: 15px;
+  color: #edf8ff;
+  background: rgba(84, 153, 194, 0.12);
+}
+
+.online-offer-panel > strong,
+.online-offer-panel > p {
+  display: block;
+  margin: 0 0 8px;
+}
+
+.room-result-save {
+  margin: 12px 0;
+  color: #bfead7;
+  line-height: 1.45;
+}
+
+.room-result-save.is-error {
+  color: #ffd0ce;
+}
+
+/* Зимняя палитра именно для экрана партии.
+   Лобби и остальные экраны эти правила не затрагивают. */
+body:has(.game-layout) {
+  background: #091827 !important;
+}
+
+.app-shell:has(.game-layout) {
+  min-height: 100vh;
+  color: #edf7ff;
+  background:
+    radial-gradient(ellipse at 16% 8%, rgba(75, 137, 184, 0.2), transparent 38%),
+    radial-gradient(ellipse at 86% 72%, rgba(51, 112, 155, 0.14), transparent 36%),
+    linear-gradient(145deg, #10263a, #091725 72%) !important;
+}
+
+/* Верхняя панель */
+.app-shell:has(.game-layout) .topbar {
+  color: #eff8ff;
+}
+
+.app-shell:has(.game-layout) .brand-icon {
+  border: 1px solid rgba(201, 231, 250, 0.8);
+  color: #17344c;
+  background: linear-gradient(145deg, #f0f8ff, #b9d9ed) !important;
+  box-shadow: 0 5px 18px rgba(77, 147, 190, 0.2);
+}
+
+.app-shell:has(.game-layout) .brand-copy p {
+  color: #9fcbe5;
+}
+
+.app-shell:has(.game-layout) .brand-copy h1 {
+  color: #f1f8ff;
+}
+
+.app-shell:has(.game-layout) .back-button,
+.app-shell:has(.game-layout) .secondary-button {
+  border-color: rgba(168, 207, 232, 0.28);
+  color: #eaf6ff;
+  background: rgba(151, 194, 222, 0.1) !important;
+}
+
+.app-shell:has(.game-layout) .back-button:hover,
+.app-shell:has(.game-layout) .secondary-button:hover:not(:disabled) {
+  border-color: rgba(165, 219, 250, 0.65);
+  background: rgba(119, 180, 218, 0.2) !important;
+}
+
+/* Основные панели и текст */
+.app-shell:has(.game-layout) .game-layout {
+  color: #edf7ff;
+}
+
+.app-shell:has(.game-layout) .info-card,
+.app-shell:has(.game-layout) .next-card {
+  border-color: rgba(164, 204, 230, 0.2) !important;
+  color: #edf7ff;
+  background:
+    radial-gradient(circle at top right, rgba(83, 149, 190, 0.13), transparent 40%),
+    linear-gradient(145deg, rgba(22, 48, 70, 0.97), rgba(12, 30, 47, 0.98)) !important;
+  box-shadow: 0 18px 45px rgba(1, 9, 18, 0.22);
+}
+
+.app-shell:has(.game-layout) .card-label,
+.app-shell:has(.game-layout) .next-label {
+  color: #acd6ef;
+}
+
+.app-shell:has(.game-layout) .info-card h2,
+.app-shell:has(.game-layout) .next-card h3 {
+  color: #f2f9ff;
+}
+
+.app-shell:has(.game-layout) .description,
+.app-shell:has(.game-layout) .next-card p,
+.app-shell:has(.game-layout) .player-caption {
+  color: #bfd4e4;
+}
+
+.app-shell:has(.game-layout) .player-name {
+  color: #f2f9ff;
+}
+
+.app-shell:has(.game-layout) .turn-tag {
+  color: #aee1fa;
+}
+
+/* Аватары игроков */
+.app-shell:has(.game-layout) .light-avatar {
+  border-color: rgba(205, 232, 249, 0.8);
+  color: #24445d;
+  background: linear-gradient(145deg, #f3f9ff, #c6dfef) !important;
+}
+
+.app-shell:has(.game-layout) .dark-avatar {
+  border-color: rgba(164, 207, 234, 0.48);
+  color: #eaf7ff;
+  background: linear-gradient(145deg, #254c68, #142f47) !important;
+}
+
+/* Ледяная шахматная доска */
+.app-shell:has(.game-layout) .board-frame {
+  border: 1px solid rgba(218, 239, 253, 0.92) !important;
+  background: linear-gradient(145deg, #f1f8fd, #c9dfed) !important;
+  box-shadow:
+    0 18px 50px rgba(2, 12, 22, 0.34),
+    0 0 0 1px rgba(114, 170, 204, 0.25);
+}
+
+.app-shell:has(.game-layout) .square.light {
+  background: #e6f1f8 !important;
+}
+
+.app-shell:has(.game-layout) .square.dark {
+  background: #7fa7c3 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--classic .square.light,
+.app-shell:has(.game-layout) .chessboard.board-skin--blue_white .square.light {
+  background: #f2f7fa !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--classic .square.dark,
+.app-shell:has(.game-layout) .chessboard.board-skin--blue_white .square.dark {
+  background: #557d91 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--wood .square.light {
+  background: #f5d6a5 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--wood .square.dark {
+  background: #9d6943 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--monochrome .square.light {
+  background: #f3f3ef !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--monochrome .square.dark {
+  background: #2f3338 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--green_white .square.light {
+  background: #f2f5eb !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--green_white .square.dark {
+  background: #6f9a72 !important;
+}
+
+.app-shell:has(.game-layout) .square.selected {
+  box-shadow: inset 0 0 0 999px rgba(78, 169, 222, 0.38) !important;
+}
+
+.app-shell:has(.game-layout) .square.last-move {
+  box-shadow: inset 0 0 0 999px rgba(113, 192, 235, 0.27) !important;
+}
+
+.app-shell:has(.game-layout) .rank-coordinate,
+.app-shell:has(.game-layout) .file-coordinate {
+  color: #2a526e !important;
+}
+
+.app-shell:has(.game-layout) .black-piece {
+  --piece-color: #18344a;
+  color: #18344a !important;
+  text-shadow: 0 2px 2px rgba(244, 250, 255, 0.35);
+}
+
+.app-shell:has(.game-layout) .white-piece {
+  --piece-color: #f5fbff;
+  color: #f5fbff !important;
+  text-shadow:
+    0 1px 1px rgba(29, 60, 81, 0.8),
+    0 2px 4px rgba(29, 60, 81, 0.45);
+}
+
+.app-shell:has(.game-layout) .piece-color--green.white-piece {
+  --piece-color: #77d89c;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-color--green.black-piece {
+  --piece-color: #2e7950;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-color--purple.white-piece {
+  --piece-color: #caa8ef;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-color--purple.black-piece {
+  --piece-color: #74509f;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-color--turquoise.white-piece {
+  --piece-color: #88e2df;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-color--turquoise.black-piece {
+  --piece-color: #287f7d;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--green.white-piece {
+  --piece-color: #77d89c;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--green.black-piece {
+  --piece-color: #2e7950;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--purple.white-piece {
+  --piece-color: #caa8ef;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--purple.black-piece {
+  --piece-color: #74509f;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--turquoise.white-piece {
+  --piece-color: #88e2df;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--turquoise.black-piece {
+  --piece-color: #287f7d;
+  color: var(--piece-color) !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--frost.white-piece {
+  color: #b7f4ff !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--frost.black-piece {
+  color: #347b96 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--amethyst.white-piece {
+  color: #e4c4ff !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--amethyst.black-piece {
+  color: #75519b !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--solar.white-piece {
+  color: #ffe4a0 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--solar.black-piece {
+  color: #9c672d !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--aurora.white-piece {
+  color: #b4ffe9 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--aurora.black-piece {
+  color: #368b81 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--wood.white-piece {
+  color: #f8dfb9 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--wood.black-piece {
+  color: #90603b !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--ocean.white-piece {
+  color: #b8eaff !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--ocean.black-piece {
+  color: #25627f !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--ember.white-piece {
+  color: #ffd2a8 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--ember.black-piece {
+  color: #a64b2b !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--rose.white-piece {
+  color: #ffd9e8 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--rose.black-piece {
+  color: #a14d6b !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--obsidian.white-piece {
+  color: #dddbe8 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--obsidian.black-piece {
+  color: #393849 !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--celestial.white-piece {
+  color: #e4d8ff !important;
+}
+
+.app-shell:has(.game-layout) .piece-skin--celestial.black-piece {
+  color: #57639b !important;
+}
+
+.app-shell:has(.game-layout) .piece-style--volumetric {
+  font-family: 'Times New Roman', serif;
+  font-weight: 900;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55),
+    0 3px 2px rgba(0, 0, 0, 0.42),
+    0 6px 8px rgba(0, 0, 0, 0.26);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.24));
+}
+
+.app-shell:has(.game-layout) .piece-style--outline.white-piece {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: clamp(1.25px, 0.18vw, 2px) var(--piece-color);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1px rgba(6, 23, 37, 0.95));
+}
+
+.app-shell:has(.game-layout) .piece-style--outline.black-piece {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: clamp(1.25px, 0.18vw, 2px) var(--piece-color);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1.5px rgba(224, 242, 255, 0.9));
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--frost .square.light {
+  background: #d9f4f4 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--frost .square.dark {
+  background: #39818a !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--amethyst .square.light {
+  background: #eadcf6 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--amethyst .square.dark {
+  background: #77568d !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--solar .square.light {
+  background: #f6e5bb !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--solar .square.dark {
+  background: #a16d39 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--aurora .square.light {
+  background: #d8f0d7 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--aurora .square.dark {
+  background: #367f79 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--wood .square.light {
+  background: #f5d6a5 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--wood .square.dark {
+  background: #9d6943 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--ocean .square.light {
+  background: #cceeff !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--ocean .square.dark {
+  background: #25627f !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--ember .square.light {
+  background: #ffd3ad !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--ember .square.dark {
+  background: #a54728 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--rose .square.light {
+  background: #ffe1ef !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--rose .square.dark {
+  background: #a85577 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--obsidian .square.light {
+  background: #d8d6e3 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--obsidian .square.dark {
+  background: #393849 !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--celestial .square.light {
+  background: #f2e7ff !important;
+}
+
+.app-shell:has(.game-layout) .chessboard.board-skin--celestial .square.dark {
+  background: #53618f !important;
+}
+
+.app-shell:has(.game-layout) .move-marker {
+  background-color: rgba(30, 76, 108, 0.4) !important;
+}
+
+.app-shell:has(.game-layout) .capture-marker {
+  border-color: rgba(31, 78, 111, 0.62) !important;
+}
+
+/* Код комнаты и подсказка */
+.app-shell:has(.game-layout) .room-code-panel,
+.app-shell:has(.game-layout) .how-to {
+  border-color: rgba(158, 202, 230, 0.22) !important;
+  background: rgba(132, 186, 219, 0.08) !important;
+}
+
+.app-shell:has(.game-layout) .room-code-label {
+  color: #9fcde8;
+}
+
+.app-shell:has(.game-layout) .room-code-value {
+  color: #eaf7ff;
+}
+
+.app-shell:has(.game-layout) .how-to strong {
+  color: #f0f8ff;
+}
+
+.app-shell:has(.game-layout) .how-to p {
+  color: #bfd4e4;
+}
+
+/* Голубая основная кнопка */
+.app-shell:has(.game-layout) .new-game-button {
+  border-color: #9ed7f4 !important;
+  color: #0c2a40 !important;
+  background: linear-gradient(145deg, #d9f1ff, #9ed2ed) !important;
+  box-shadow: 0 7px 18px rgba(54, 143, 194, 0.2);
+}
+
+.app-shell:has(.game-layout) .new-game-button:hover:not(:disabled) {
+  border-color: #d6f1ff !important;
+  background: linear-gradient(145deg, #effaff, #b4e2f8) !important;
+  transform: translateY(-1px);
+}
+
+.app-shell:has(.game-layout) .new-game-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.app-shell:has(.game-layout) .leave-button {
+  color: #dcedf8;
+  background: rgba(143, 188, 217, 0.09) !important;
+}
+
+/* Мобильный экран */
+@media (max-width: 520px) {
+  .time-control-modal {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .time-control-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .time-control-color-picker > div {
+    grid-template-columns: 1fr;
+  }
+
+  .time-control-option {
+    min-height: 92px;
+  }
+
+  .time-control-footer {
+    flex-direction: column-reverse;
+  }
+
+  .time-control-footer button {
+    width: 100%;
+  }
+
+  .player-clock {
+    min-width: 66px;
+    padding: 7px 9px;
+    font-size: 1rem;
+  }
+}
+/* Убираем зелёный фон, видимый по краям страницы */
+html,
+body,
+#root {
+  min-height: 100vh;
+  background: #0b1d2e !important;
+}
+
+/* Кнопки в окне выбора времени — в зимней палитре */
+.time-control-modal .time-control-footer .secondary-button {
+  border: 1px solid rgba(155, 205, 235, 0.45) !important;
+  color: #eaf7ff !important;
+  background: linear-gradient(145deg, #183951, #102a40) !important;
+  box-shadow: 0 7px 18px rgba(1, 10, 20, 0.25) !important;
+}
+
+.time-control-modal .time-control-footer .secondary-button:hover {
+  border-color: #9ed7f4 !important;
+  background: linear-gradient(145deg, #24516d, #173951) !important;
+}
+
+.time-control-modal .time-control-footer .new-game-button {
+  border: 1px solid #b9e7ff !important;
+  color: #0c2a40 !important;
+  background: linear-gradient(145deg, #e5f7ff, #a9dcf5) !important;
+  box-shadow: 0 7px 18px rgba(74, 166, 212, 0.24) !important;
+}
+
+.time-control-modal .time-control-footer .new-game-button:hover {
+  border-color: #d6f1ff !important;
+  background: linear-gradient(145deg, #f0fbff, #bee8fb) !important;
+}
+/* Единый тёмно-синий фон по краям лобби */
+html,
+body,
+#root {
+  margin: 0 !important;
+  min-height: 100%;
+  background: #0b1d2e !important;
+}
+
+/* Перекрашиваем оболочку только в меню, не затрагивая экран партии */
+.app-shell:not(:has(.game-layout)) {
+  min-height: 100vh;
+  background: #0b1d2e !important;
+}
